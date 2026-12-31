@@ -14,5 +14,6 @@
  "item.anytools.hammer": "Hammer",
  "item.anytools.hammer.of": "Hammer (%s)",
  "item.anytools.spear": "Spear",
- "item.anytools.spear.of": "Spear (%s)"
+ "item.anytools.spear.of": "Spear (%s)",
+ "anytools.speed": "Mining speed: %s"
 }

@@ -25,16 +25,30 @@ public final class Forge {
     public static ItemStack create(ToolKind kind, BlockItem material) {
         Block block = material.getBlock();
         Stats s = Stats.of(block);
+        float speed = kind == ToolKind.HAMMER ? s.miningSpeed() * 0.6f : s.miningSpeed();
         ItemStack stack = new ItemStack(AnyTools.ITEMS.get(kind));
         String materialId = BuiltInRegistries.BLOCK.getKey(block).toString();
 
         int color = block.defaultMapColor().col;
-        if (color == 0) color = 0xCFE8F0; // стекло и прочие блоки без цвета
+        String path = BuiltInRegistries.BLOCK.getKey(block).getPath();
+        if (path.contains("command_block")) color = 0xD9863D;
+        else if (path.equals("barrier")) color = 0xE02828;
+        else if (path.equals("structure_void")) color = 0x7A3FA8;
+        else if (path.equals("light")) color = 0xFFE45C;
+        else if (color == 0) color = 0xCFE8F0;
+        // второй цвет — личные вкрапления каждого блока
+        int hash = materialId.hashCode() * 0x9E3779B9;
+        int accent = java.awt.Color.HSBtoRGB((hash >>> 8 & 0xFFFF) / 65535f, 0.55f, 0.95f) & 0xFFFFFF;
         stack.set(DataComponents.CUSTOM_MODEL_DATA,
-                new CustomModelData(List.of(), List.of(), List.of(materialId), List.of(color)));
+                new CustomModelData(List.of(), List.of(), List.of(materialId, s.type()), List.of(color, accent)));
         stack.set(DataComponents.ITEM_NAME,
                 Component.translatable("item.anytools." + kind.id + ".of", block.getName()));
         stack.set(DataComponents.MAX_DAMAGE, s.durability());
+        if (kind != ToolKind.SWORD && kind != ToolKind.DAGGER && kind != ToolKind.SPEAR) {
+            stack.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(List.of(
+                    Component.translatable("anytools.speed", String.format("%.1f", speed)))));
+        }
+        if (s.type().equals("magic")) stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
         stack.set(DataComponents.REPAIRABLE, new Repairable(HolderSet.direct(material.builtInRegistryHolder())));
 
         TagKey<Block> mineable = switch (kind) {
@@ -47,7 +61,7 @@ public final class Forge {
         if (mineable != null) {
             stack.set(DataComponents.TOOL, new Tool(List.of(
                     Tool.Rule.deniesDrops(BuiltInRegistries.BLOCK.getOrThrow(s.incorrect())),
-                    Tool.Rule.minesAndDrops(BuiltInRegistries.BLOCK.getOrThrow(mineable), s.miningSpeed())
+                    Tool.Rule.minesAndDrops(BuiltInRegistries.BLOCK.getOrThrow(mineable), speed)
             ), 1f, 1));
         }
 

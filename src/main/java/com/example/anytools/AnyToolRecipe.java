@@ -1,7 +1,8 @@
 package com.example.anytools;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -11,9 +12,7 @@ import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 
 public class AnyToolRecipe extends CustomRecipe {
     public AnyToolRecipe(CraftingBookCategory category) {
@@ -46,20 +45,21 @@ public class AnyToolRecipe extends CustomRecipe {
                 } else {
                     if (material == null) material = stack.getItem();
                     if (stack.isEmpty() || !stack.is(material)) return null;
+                    if (!stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
+                            .equals(ItemContainerContents.EMPTY)) return null;
                 }
             }
         }
-        return material instanceof BlockItem b && allowed(b) ? new Match(kind, b) : null;
+        return material instanceof BlockItem b && allowed(kind, b) ? new Match(kind, b) : null;
     }
 
-    private static boolean allowed(BlockItem item) {
+    private static boolean allowed(ToolKind kind, BlockItem item) {
         ItemStack stack = new ItemStack(item);
-        // Доски и булыжник оставляем ванильным рецептам
-        if (stack.is(ItemTags.PLANKS) || stack.is(ItemTags.STONE_TOOL_MATERIALS)) return false;
-        BlockState state = item.getBlock().defaultBlockState();
-        return item.getBlock().defaultDestroyTime() >= 0
-                && !state.hasBlockEntity()
-                && state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+        // Красная пыль занята рецептом красного факела
+        if (stack.is(Items.REDSTONE)) return false;
+        // Из досок и булыжника обычные инструменты остаются ванильными
+        boolean vanilla = stack.is(ItemTags.PLANKS) || stack.is(ItemTags.STONE_TOOL_MATERIALS);
+        return !vanilla || kind == ToolKind.DAGGER || kind == ToolKind.HAMMER || kind == ToolKind.SPEAR;
     }
 
     @Override

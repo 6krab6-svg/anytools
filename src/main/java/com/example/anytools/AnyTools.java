@@ -44,7 +44,8 @@ public class AnyTools implements ModInitializer {
 
         // Примеры в творческой вкладке «Оружие»
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT).register(entries -> {
-            for (Item material : new Item[]{Items.DIRT, Items.STONE, Items.OBSIDIAN, Items.MAGMA_BLOCK}) {
+            for (Item material : new Item[]{Items.DIRT, Items.STONE, Items.OBSIDIAN, Items.MAGMA_BLOCK,
+                    Items.DIAMOND_BLOCK, Items.COMMAND_BLOCK, Items.BARRIER, Items.STRUCTURE_VOID}) {
                 for (ToolKind kind : ToolKind.values()) {
                     entries.accept(Forge.create(kind, (BlockItem) material));
                 }
